@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { PoolClient } from "pg";
 import { now, one, query, transaction } from "./db";
-import { addDays, startOfLocalDayUtc } from "./format";
+import { addDays, reportRange, startOfLocalDayUtc, type ReportPeriod } from "./format";
 import { PAGE, type Cursor, type Invoice, type InvoiceLine, type Movement, type Page, type Product, type Reason } from "./types";
 
 /**
@@ -656,6 +656,7 @@ export async function getAuditSummary(
 }
 
 export interface ProductAudit {
+  id: number;
   brand: string;
   name: string;
   flavor: string;
@@ -672,6 +673,7 @@ export async function listProductAudit(
 ): Promise<ProductAudit[]> {
   const range = dateRangeBounds(options.from, options.to);
   const rows = await query<{
+    id: number;
     brand: string;
     name: string;
     flavor: string;
@@ -680,7 +682,7 @@ export async function listProductAudit(
     damaged_units: string;
     net_units: string;
   }>(
-    `SELECT p.brand, p.name, p.flavor, ${AUDIT_SUMS}
+    `SELECT p.id, p.brand, p.name, p.flavor, ${AUDIT_SUMS}
      FROM movements m JOIN products p ON p.id = m.product_id
      WHERE m.warehouse = $1 AND m.undone = 0
        AND ($2::text IS NULL OR m.created_at >= $2)
@@ -690,6 +692,7 @@ export async function listProductAudit(
     [warehouse, range.start, range.end]
   );
   return rows.map((row) => ({
+    id: row.id,
     brand: row.brand,
     name: row.name,
     flavor: row.flavor,
@@ -698,6 +701,28 @@ export async function listProductAudit(
     damaged: int(row.damaged_units),
     net: int(row.net_units),
   }));
+}
+
+/** What the Reports page shows: one day, week or month, in total and by product. */
+export interface StockReport {
+  period: ReportPeriod;
+  /** Any day inside the period, YYYY-MM-DD. */
+  date: string;
+  audit: AuditSummary;
+  products: ProductAudit[];
+}
+
+export async function getStockReport(
+  warehouse: string,
+  period: ReportPeriod,
+  date: string
+): Promise<StockReport> {
+  const range = reportRange(period, date);
+  const [audit, products] = await Promise.all([
+    getAuditSummary(warehouse, range),
+    listProductAudit(warehouse, range),
+  ]);
+  return { period, date, audit, products };
 }
 
 /** One note with every line on it, including lines whose product was later hidden. */

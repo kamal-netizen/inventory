@@ -122,6 +122,14 @@ export function isReportPeriod(value: string | null): value is ReportPeriod {
   return PERIODS.some((period) => period === value);
 }
 
+/** Whether `value` is a day that exists, as YYYY-MM-DD. */
+export function isCalendarDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  // Comparing back catches dates that roll over, like 31 February.
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value);
+}
+
 /** The first and last day of the day, Monday-to-Sunday week or month `dateStr` falls in. */
 export function reportRange(period: ReportPeriod, dateStr: string): { from: string; to: string } {
   if (period === "daily") return { from: dateStr, to: dateStr };
@@ -144,7 +152,7 @@ const shortDay = utcPart({ day: "numeric" });
 const shortDayMonth = utcPart({ day: "numeric", month: "short" });
 const shortMonthYear = utcPart({ month: "short", year: "numeric" });
 
-/** The dates a report covers, short enough for a tile: "24 Nov", "23 – 29 Nov" or "Nov 2026". */
+/** The dates a report covers, short enough to sit beside a heading: "24 Nov", "23 – 29 Nov" or "Nov 2026". */
 export function reportDates(period: ReportPeriod, dateStr: string): string {
   const range = reportRange(period, dateStr);
   const from = new Date(`${range.from}T00:00:00Z`);

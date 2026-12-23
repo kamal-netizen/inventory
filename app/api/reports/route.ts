@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { requireWarehouse } from "@/lib/auth";
-import { isReportPeriod, reportRange, safeFilename } from "@/lib/format";
+import { isCalendarDate, isReportPeriod, reportRange, safeFilename } from "@/lib/format";
 import { getAuditSummary, listInvoices, listMovements, listProductAudit } from "@/lib/queries";
 import { buildReport } from "@/lib/report";
 
@@ -16,11 +16,9 @@ export async function GET(request: NextRequest) {
 
   const period = request.nextUrl.searchParams.get("period");
   const date = request.nextUrl.searchParams.get("date") ?? "";
-  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T00:00:00Z`) : null;
-  // Comparing back catches dates that roll over, like 31 February.
-  const realDate =
-    parsed && !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(date);
-  if (!isReportPeriod(period) || !realDate) return new Response("Bad request", { status: 400 });
+  if (!isReportPeriod(period) || !isCalendarDate(date)) {
+    return new Response("Bad request", { status: 400 });
+  }
 
   const range = reportRange(period, date);
   const [audit, products, notes, movements] = await Promise.all([

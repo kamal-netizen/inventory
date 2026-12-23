@@ -47,11 +47,13 @@ npm run unlock
   unfinished note survives navigating away or reloading.
 - **Delivery notes** — every note ever raised, kept permanently. Searchable by number or
   customer, paged 50 at a time. Open one to see its lines, download a PDF, or cancel it
-  (which puts all its stock back and marks it cancelled rather than deleting it). Pick a
-  date to download a daily, weekly (Monday to Sunday) or monthly Excel report.
+  (which puts all its stock back and marks it cancelled rather than deleting it).
 - **History** — the full movement log, newest first, grouped by day and paged. Note
   lines link through to the stored document. Undo any manual change. Nothing is ever
   deleted.
+- **Reports** — one day, week (Monday to Sunday) or month: units out, in, damaged and
+  the net change, in total and for every product that moved. Download the same dates as
+  an Excel file, which also lists the notes and every stock change.
 
 Stock can never go negative, and products are hidden rather than deleted so old
 delivery notes keep making sense.
@@ -78,6 +80,7 @@ app/
     invoice/new/             new delivery note
     invoices/                stored delivery notes + detail
     history/                 movement log + undo
+    reports/                 daily, weekly or monthly totals + Excel download
 lib/
   config.ts                  reads warehouses from .env (server only)
   db.ts                      Postgres pool, migrations, transaction helper

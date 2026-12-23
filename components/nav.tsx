@@ -78,6 +78,18 @@ const TABS = [
       </>
     ),
   },
+  {
+    href: "/reports",
+    label: "Reports",
+    short: "Reports",
+    exact: false,
+    icon: (
+      <>
+        <path d="M4 20h16" />
+        <path d="M7 16v-4M12 16V5M17 16V9" />
+      </>
+    ),
+  },
 ];
 
 function isActive(pathname: string, href: string, exact: boolean) {

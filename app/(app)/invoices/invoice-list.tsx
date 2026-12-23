@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { loadInvoicesAction } from "@/app/actions";
-import { dayKey, formatDay, formatTime, plural, reportDates } from "@/lib/format";
+import { dayKey, formatDay, formatTime, plural } from "@/lib/format";
 import type { AuditSummary, InvoiceSummary } from "@/lib/queries";
 import { PAGE } from "@/lib/types";
 
@@ -28,8 +28,6 @@ export default function InvoiceList({
   const [search, setSearch] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const today = dayKey(new Date().toISOString());
-  const [reportDay, setReportDay] = useState(today);
   const [invoices, setInvoices] = useState(initial);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [total, setTotal] = useState(initialTotal);
@@ -241,69 +239,6 @@ export default function InvoiceList({
           </p>
         </div>
       )}
-
-      <div className="card mb-3 p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[13px] font-semibold uppercase tracking-wide text-muted">
-            Excel report
-          </h2>
-          <label className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-[14px] font-medium focus-within:border-brand">
-            For
-            <input
-              type="date"
-              value={reportDay}
-              max={today}
-              onChange={(event) => {
-                // Blank, or a year typed past four digits, is no day to report on.
-                if (event.target.value.length === 10) setReportDay(event.target.value);
-              }}
-              aria-label="For date"
-              className="bg-transparent shadow-none outline-none md:text-[14px]"
-            />
-          </label>
-        </div>
-
-        <div className="grid grid-cols-3 gap-2">
-          {(
-            [
-              ["Daily", "daily"],
-              ["Weekly", "weekly"],
-              ["Monthly", "monthly"],
-            ] as const
-          ).map(([label, period]) => (
-            <a
-              key={period}
-              href={`/api/reports?period=${period}&date=${reportDay}`}
-              className="tap group flex flex-col items-center justify-center rounded-2xl border border-line
-                         bg-surface px-1 py-2 text-center transition hover:border-brand hover:text-brand"
-            >
-              <span className="flex items-center gap-1.5 text-[15px] font-semibold">
-                {/* No room for it beside "Monthly" on a phone. */}
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="hidden sm:block"
-                  aria-hidden="true"
-                >
-                  <path d="M12 4v11m0 0-4-4m4 4 4-4" />
-                  <path d="M5 19h14" />
-                </svg>
-                <span className="sr-only">Excel report,</span>
-                {label}
-              </span>
-              <span className="text-[13px] leading-tight text-muted transition group-hover:text-brand">
-                {reportDates(period, reportDay)}
-              </span>
-            </a>
-          ))}
-        </div>
-      </div>
 
       <p className="mb-2 px-1 text-[14px] text-muted">
         {plural(total, "delivery note")}

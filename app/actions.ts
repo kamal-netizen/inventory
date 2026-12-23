@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { attemptLogin, endSession, requireWarehouse } from "@/lib/auth";
-import { plural } from "@/lib/format";
+import { isCalendarDate, isReportPeriod, plural } from "@/lib/format";
 import * as q from "@/lib/queries";
 import type { Cursor, InvoiceLine } from "@/lib/types";
 
@@ -228,6 +228,23 @@ export async function cancelInvoiceAction(id: number): Promise<Result> {
     await q.cancelInvoice(warehouse.key, id);
     refreshAll();
     return { ok: true };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+/* ---------------------------------- reports ---------------------------------- */
+
+export async function loadReportAction(
+  period: string,
+  date: string
+): Promise<Result<{ report: q.StockReport }>> {
+  try {
+    const warehouse = await requireWarehouse();
+    if (!isReportPeriod(period) || !isCalendarDate(date)) {
+      throw new q.AppError("Pick a valid date");
+    }
+    return { ok: true, report: await q.getStockReport(warehouse.key, period, date) };
   } catch (err) {
     return fail(err);
   }
